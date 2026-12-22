@@ -125,7 +125,7 @@ class DocumentManagerClass {
      *@memberof DocumentManagerClass
      */
     clearDocument(document: vscode.TextDocument) {
-        if (Settings.wordListFiles.indexOf(document.uri) !== -1) {
+        if (Settings.wordListFiles.some((file) => file.toString() === document.uri.toString())) {
             // Cannot clear this special document.
             return;
         }
