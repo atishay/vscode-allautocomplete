@@ -70,7 +70,7 @@ class SettingsClass {
         let files: Array<vscode.Uri> = [];
         vscode.workspace.workspaceFolders.forEach(folder => {
             wordLists.forEach((file: string) => {
-                if (file.match(/^A-Za-z\:\//)) { // Begins with C: or / for win/unix
+                if (file.match(/^[A-Za-z]\:\//)) { // Begins with C:/ on Windows
                     files.push(vscode.Uri.file(file));
                 } else if (file.match(/^(https?)|(ftps?)/)) { 
                     files.push(vscode.Uri.parse(file));
