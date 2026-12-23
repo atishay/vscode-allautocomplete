@@ -38,8 +38,8 @@ export class CompletionItem extends vscode.CompletionItem {
         this.kind = vscode.CompletionItemKind.Text;
         this.count = 1;
         this.file = file;
-        this.detail = `${DocumentManager.documentDisplayPath(this.file)} (${this.count})`;
-        this.documentation = Array.isArray(this.details) ? this.details.join("\n") : new vscode.MarkdownString(`Used \`${this.count}\` times in \n ${this.file.path.replaceAll(/\//g, " > ")}`);
+        this.detail = `${DocumentManager.documentDisplayPath(this.file)}`;
+        this.documentation = Array.isArray(this.details) ? this.details.join("\n") : new vscode.MarkdownString(`Found in ${this.file.path.replaceAll(/\//g, " > ")}`);
         this.sortText = this.filterText = sortText;
     }
     

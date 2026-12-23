@@ -239,7 +239,8 @@ export async function activate(context: vscode.ExtensionContext) {
             if (window.activeTextEditor && window.activeTextEditor.document === e.document) {
                 ActiveDocManager.handleContextChange(e);
             } else {
-                // Keep indexes for background open documents in sync as well.
+                // Background documents do not have an incremental content
+                // buffer, so refresh only the document that changed.
                 DocumentManager.resetDocument(e.document);
             }
         }
