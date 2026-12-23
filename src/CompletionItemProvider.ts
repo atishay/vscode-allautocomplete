@@ -39,7 +39,8 @@ class CompletionItemProviderClass {
      * @returns
      */
     provideCompletionItems(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken): vscode.ProviderResult<vscode.CompletionItem[] | vscode.CompletionList> {
-        let word = document.getText(document.getWordRangeAtPosition(position));
+        const wordRange = document.getWordRangeAtPosition(position);
+        let word = wordRange ? document.getText(wordRange) : "";
         let specialCharacters = word.match(Settings.specialCharacters(document.languageId))
         const whitespaceSplitter = Settings.whitespaceSplitter(document.languageId);
 

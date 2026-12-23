@@ -50,14 +50,15 @@ class SettingsClass {
         this.maxItemsInSingleList = Number(config.get("maxItemsInSingleList"));
         this.minWordLength = Number(config.get("minWordLength"));
         this.maxLines = Number(config.get("maxLines"));
-        this.defaultWhitespaceSplitter = new RegExp(config.get("whitespace").toString(), "g");
+        const whitespace = config.get<string>("whitespace", "[^\\w\\-_\\$\\u0080-\\uFFFF]+");
+        this.defaultWhitespaceSplitter = new RegExp(whitespace, "g");
         this.showCurrentDocument = !!config.get("showCurrentDocument");
         this.showOpenDocuments = !!config.get("showOpenDocuments");
         this.ignoredWords = config.get("ignoredWords", "").split(this.defaultWhitespaceSplitter);
         this.updateOnlyOnSave = !!config.get("updateOnlyOnSave");
-        this.excludeFiles = config.get("excludeFiles").toString();
-        this.nonContributingLanguages = config.get("nonContributingLanguages") as Array<string>;
-        this.nonContributingToSelfLanguages = config.get("nonContributingToSelfLanguages") as Array<string>;
+        this.excludeFiles = config.get<string>("excludeFiles", "**/*.+(git|rendered)");
+        this.nonContributingLanguages = config.get<string[]>("nonContributingLanguages", []);
+        this.nonContributingToSelfLanguages = config.get<string[]>("nonContributingToSelfLanguages", []);
         this.dontContributeToSelf = config.get("dontContributeToSelf", false);
         this.buildInFilesToExclude = ["settings", "settings/editor", "vscode-extensions", "vs_code_welcome_page", "extHostLog", "configurationDefaults"];
         this.buildInRegexToExclude = [/^extension\-output\-#[0-9]+$/];
@@ -68,7 +69,7 @@ class SettingsClass {
             this.wordListFiles = [];
         }
         let files: Array<vscode.Uri> = [];
-        vscode.workspace.workspaceFolders.forEach(folder => {
+        (vscode.workspace.workspaceFolders || []).forEach(folder => {
             wordLists.forEach((file: string) => {
                 if (file.match(/^[A-Za-z]\:\//)) { // Begins with C:/ on Windows
                     files.push(vscode.Uri.file(file));
@@ -80,7 +81,8 @@ class SettingsClass {
             });
         })
         this.wordListFiles = files;
-        let languageWhitespace:any = config.get("languageWhitespace");
+        let languageWhitespace:any = config.get("languageWhitespace", {});
+        languageWhitespace = languageWhitespace && typeof languageWhitespace === "object" ? languageWhitespace : {};
         this.languageWhitespace = new Map<string, RegExp>();
         for (let key in languageWhitespace) {
             try {
@@ -89,7 +91,8 @@ class SettingsClass {
                 console.log(`Invalid regex for ${key}: ${languageWhitespace[key]}`)
             }
         }
-        let languageSpecialCharacters:any = config.get("languageSpecialCharacters");
+        let languageSpecialCharacters:any = config.get("languageSpecialCharacters", {});
+        languageSpecialCharacters = languageSpecialCharacters && typeof languageSpecialCharacters === "object" ? languageSpecialCharacters : {};
         this.languageSpecialCharacters = new Map<string, RegExp>();
         for (let key in languageSpecialCharacters) {
             this.languageSpecialCharacters[key] = new RegExp(languageSpecialCharacters[key], "g");

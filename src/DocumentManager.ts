@@ -20,7 +20,7 @@
  */
 'use strict';
 import * as vscode from 'vscode';
-import * as Trie from 'triejs';
+import { Trie } from './Trie';
 import { Utils, URI} from 'vscode-uri'
 import { Settings } from './Settings';
 import { WordList } from './WordList';

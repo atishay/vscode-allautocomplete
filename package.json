@@ -170,20 +170,22 @@
     },
     "dependencies": {
         "diacritic": "^0.0.2",
-        "minimatch": "6.1.6",
-        "triejs": "0.1.5",
+        "minimatch": "6.2.3",
         "vscode-uri": "^3.0.7"
     },
     "devDependencies": {
         "@types/mocha": "*",
         "@types/node": "*",
         "@types/vscode": "*",
-        "@vscode/test-web": "^0.0.34",
+        "@vscode/test-web": "0.0.81",
         "mocha": "*",
         "ts-loader": "*",
         "tslint": "*",
         "typescript": "*",
         "webpack": "*",
         "webpack-cli": "*"
+    },
+    "overrides": {
+        "brace-expansion": "2.1.7"
     }
 }

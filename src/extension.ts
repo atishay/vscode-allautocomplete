@@ -93,11 +93,11 @@ class ActiveDocManager {
         if (r.isSingleLine) {
             oldText = line.substring(start, end);
         } else {
-            let oldText = nLine.substring(start);
+            oldText = line.substring(start);
             for (let i = r.start.line + 1; i < r.end.line; ++i) {
                 oldText += "\n" + content[i];
             }
-            oldText += nLine.substring(0, end);
+            oldText += "\n" + nLine.substring(0, end);
         }
         const nwText = line.substring(start, r.start.character) + newText + nLine.substring(r.end.character, end);
         let updated = false;
@@ -132,7 +132,7 @@ class ActiveDocManager {
             console.log("No index found");
             return;
         }
-        if (!window.activeTextEditor || !window.activeTextEditor.document && e.document !== window.activeTextEditor.document) {
+        if (!window.activeTextEditor || !window.activeTextEditor.document || e.document !== window.activeTextEditor.document) {
             console.log("Unexpected Active Doc. Parsing broken");
             return;
         }
@@ -236,7 +236,12 @@ export async function activate(context: vscode.ExtensionContext) {
             return;
         }
         if (!Settings.updateOnlyOnSave && Settings.showCurrentDocument && e.contentChanges.length > 0) {
-            ActiveDocManager.handleContextChange(e);
+            if (window.activeTextEditor && window.activeTextEditor.document === e.document) {
+                ActiveDocManager.handleContextChange(e);
+            } else {
+                // Keep indexes for background open documents in sync as well.
+                DocumentManager.resetDocument(e.document);
+            }
         }
     }));
     if (Settings.updateOnlyOnSave) {
@@ -253,8 +258,9 @@ export async function activate(context: vscode.ExtensionContext) {
     try {
         for (let tabGroup of window.tabGroups.all) {
             for (let tab of tabGroup.tabs) {
-                if ((tab.input as unknown as vscode.TabInputText).uri) {
-                    let tabi: vscode.TabInputText = tab.input as vscode.TabInputText;
+                const input = tab.input as unknown as vscode.TabInputText | undefined;
+                if (input && input.uri) {
+                    let tabi: vscode.TabInputText = input;
                     let document = await workspace.openTextDocument(tabi.uri);
                     DocumentManager.parseDocument(document);
                 }
